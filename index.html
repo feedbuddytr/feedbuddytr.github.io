@@ -74,6 +74,10 @@ body.menu #mnav{clip-path:circle(150% at calc(100% - 44px) 44px);visibility:visi
 body.menu #mnav a{opacity:1;transform:none}
 #mnav a:nth-child(2){transition-delay:.05s}#mnav a:nth-child(3){transition-delay:.1s}#mnav a:nth-child(4){transition-delay:.15s}#mnav a:nth-child(5){transition-delay:.2s}#mnav a:nth-child(6){transition-delay:.25s}#mnav a:nth-child(7){transition-delay:.3s}
 #mnav small{margin-top:30px;color:var(--honey);font-weight:800}
+#mnav a:hover,#mnav a:focus-visible{color:var(--honey)}
+body.menu header{z-index:75;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important}
+body.menu header .logo img{filter:brightness(0) invert(.96) sepia(.2)}body.menu #prog{opacity:0}
+body.menu .burger{background:var(--honey)}body.menu .burger i{background:var(--brown)}
 
 /* hero */
 .hero{position:relative;padding:40px 0 30px;text-align:center;overflow:hidden;margin-top:-82px;padding-top:108px}
@@ -304,7 +308,7 @@ dialog::backdrop{background:rgba(40,30,25,.55);backdrop-filter:blur(6px)}
 .md .info{padding:44px 44px 36px 14px}
 .md h3{font-size:42px;margin:4px 0 10px}
 .md h4{font:800 13px Nunito;letter-spacing:.16em;text-transform:uppercase;color:var(--sage2);margin:0 0 8px}
-.x{position:absolute;top:16px;right:18px;width:46px;height:46px;border-radius:50%;border:0;background:var(--white);font-size:24px;cursor:pointer;z-index:3;color:var(--brown);transition:transform .3s var(--ease),background .3s}
+.x{position:sticky;float:right;top:14px;margin:14px 14px -60px 0;width:46px;height:46px;border-radius:50%;border:0;background:var(--white);font-size:24px;cursor:pointer;z-index:3;color:var(--brown);transition:transform .3s var(--ease),background .3s}
 .x:hover{transform:rotate(90deg);background:var(--honey)}
 .tables{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:22px}
 .tables table{width:100%;border-collapse:collapse;font-size:14px;background:var(--white);border-radius:16px;overflow:hidden}
@@ -631,8 +635,13 @@ const packs=$$(".pk");
 if(fine&&!reduce){let mx=0,my=0,cx=0,cy=0;addEventListener("pointermove",e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
  (function lp(){cx+=(mx-cx)*.07;cy+=(my-cy)*.07;if(scrollY<innerHeight*1.2)packs.forEach(p=>{const d=+p.dataset.d;p.style.transform=`translate(${cx*d*-1.4}px,${cy*d*-.8}px)`});requestAnimationFrame(lp)})()}
 /* mobile menu */
-burger.onclick=()=>{const o=document.body.classList.toggle("menu");document.body.classList.toggle("lock",o);burger.setAttribute("aria-label",o?"Menüyü kapat":"Menüyü aç")};
-$$("#mnav a").forEach(a=>a.onclick=()=>{document.body.classList.remove("menu","lock")});
+const setMenu=o=>{document.body.classList.toggle("menu",o);document.body.classList.toggle("lock",o);burger.setAttribute("aria-label",o?"Menüyü kapat":"Menüyü aç");burger.setAttribute("aria-expanded",o)};
+burger.onclick=()=>setMenu(!document.body.classList.contains("menu"));
+$$("#mnav a").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();setMenu(false);const id=a.getAttribute("href"),t=$(id);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{t&&t.scrollIntoView({behavior:"smooth"});history.replaceState(null,"",id)}))}));
+mnav.addEventListener("click",e=>{if(e.target===mnav)setMenu(false)});
+addEventListener("keydown",e=>{if(e.key==="Escape")setMenu(false)});
+addEventListener("resize",()=>{if(innerWidth>1060)setMenu(false)});
 /* paw trail */
 if(fine&&!reduce){let lx=0,ly=0,side=1;addEventListener("pointermove",e=>{const dx=e.clientX-lx,dy=e.clientY-ly;if(dx*dx+dy*dy<70*70)return;
  if(e.target.closest("dialog,.card,button,a,input"))return;
